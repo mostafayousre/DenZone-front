@@ -32,8 +32,9 @@ const MostSales = ({ onRegionSummaryFetched }: MostSalesProps) => {
     useEffect(() => {
     const fetchAllRegionSummaries = async () => {
       const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const end = new Date(now.getFullYear(), now.getMonth(), 0);
+      const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0));
+      const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999));
+
 
       const summaries: RegionSummaryMap = {};
 
@@ -65,8 +66,9 @@ const MostSales = ({ onRegionSummaryFetched }: MostSalesProps) => {
 
   const handleRegionClick = async (regionId: string) => {
     const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
+    const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0));
+    const end = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999));
+
 
     const params = new URLSearchParams();
     params.set("StartDate", start.toISOString());

@@ -26,7 +26,7 @@ import {
     SelectValue
 } from "@/components/ui/select";
 import { DateRange } from "react-day-picker";
-import { format, subDays } from "date-fns";
+import { format, startOfMonth, endOfMonth } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon, DollarSign, ShoppingCart, FileText, CreditCard } from "lucide-react";
@@ -49,8 +49,8 @@ export default function TransactionsTable() {
     const {loading: loadingPharmacies, error: errorPharmacies, pharmacies, gettingAllPharmacies} = useGettingAllPharmacies()
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
-        from: subDays(new Date(), 30),
-        to: new Date(),
+        from: startOfMonth(new Date()),
+        to: endOfMonth(new Date()),
     });
     const [UserId, setPharmacyUserId] = useState<string>("");
     const [inventoryUserId, setInventoryUserId] = useState<string>("");
@@ -76,10 +76,12 @@ export default function TransactionsTable() {
         const params = new URLSearchParams();
 
         if (dateRange?.from) {
-            params.set('StartDate', dateRange.from.toISOString());
+            const start = new Date(Date.UTC(dateRange.from.getFullYear(), dateRange.from.getMonth(), dateRange.from.getDate(), 0, 0, 0));
+            params.set('StartDate', start.toISOString());
         }
         if (dateRange?.to) {
-            params.set('EndDate', dateRange.to.toISOString());
+            const end = new Date(Date.UTC(dateRange.to.getFullYear(), dateRange.to.getMonth(), dateRange.to.getDate(), 23, 59, 59, 999));
+            params.set('EndDate', end.toISOString());
         }
         if (UserId) {
             params.set('UserId', UserId);
@@ -104,8 +106,8 @@ export default function TransactionsTable() {
 
     const handleResetFilters = () => {
         setDateRange({
-            from: subDays(new Date(), 30),
-            to: new Date(),
+            from: startOfMonth(new Date()),
+            to: endOfMonth(new Date()),
         });
         setPharmacyUserId("");
         setInventoryUserId("");
