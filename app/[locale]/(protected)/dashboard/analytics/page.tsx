@@ -106,8 +106,9 @@ useEffect(() => {
       const results: MonthlyData[] = [];
 
       for (let i = 5; i >= 0; i--) {
-        const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+        const start = new Date(Date.UTC(now.getFullYear(), now.getMonth() - i, 1, 0, 0, 0));
+        const end = new Date(Date.UTC(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999));
+
 
         const params = new URLSearchParams();
         params.set("StartDate", start.toISOString());
