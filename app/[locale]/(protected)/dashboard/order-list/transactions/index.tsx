@@ -94,7 +94,17 @@ const mapGroupedOrders = (rawGroups: any[]): Orders[] => {
 export default function TransactionsTable() {
   const rawUserRole = Cookies.get("userRole");
   const userRole = normalizeRole(rawUserRole) || rawUserRole;
+  const normalizedRole = userRole?.toLowerCase().replace(/[\s_-]/g, "");
+  const isRepresentative = normalizedRole === "representative" || normalizedRole === "preparationrepresentative";
+  const isDelivery = normalizedRole === "delivery";
+  const isVendor = normalizedRole === "inventory" || normalizedRole === "provider" || normalizedRole === "vendor";
+
   const isAdmin = userRole == "Admin";
+  const canViewAllOrders =
+    isAdmin ||
+    normalizedRole === "marketingdirector" ||
+    normalizedRole === "dataentry" ||
+    (!isRepresentative && !isDelivery && !isVendor);
   const userId = Cookies.get("userId");
 
   const { loading: myOrdersLoading, orders: myOrders, gettingVendorOrders, error: myOrdersError } = useVendorOrder();
@@ -111,12 +121,12 @@ export default function TransactionsTable() {
   const { loading: usersLoading, users: inventoryManagers, getUsersByRoleId } = useGetUsersByRoleId();
   const { loading: deliveryOrdersLoading, orders: deliveryOrders, gettingDeliveryOrders } = useGettingDeliveryOrders();
 
-  const isRepresentative = userRole === "representative";
-  const isDelivery = userRole?.toLowerCase() === "delivery";
+
+
 
   const searchParams = useSearchParams();
   const filterUserId = searchParams ? searchParams.get("userId") : null;
-  const isServerPaginated = isAdmin && !filterUserId;
+  const isServerPaginated = canViewAllOrders && !filterUserId;
 
   const router = useRouter();
 
@@ -136,11 +146,11 @@ export default function TransactionsTable() {
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | "all">("all");
 
   const allOrdersData = React.useMemo(() => {
-    if (filterUserId && isAdmin) {
+    if (filterUserId && canViewAllOrders) {
       return userOrders || [];
     }
     let rawData;
-    if (isAdmin) {
+    if (canViewAllOrders) {
       rawData = mapGroupedOrders(orders);
     } else if (isRepresentative || isDelivery) {
       rawData = mapGroupedOrders(deliveryOrders);
@@ -148,9 +158,9 @@ export default function TransactionsTable() {
       rawData = myOrders;
     }
     return rawData || [];
-  }, [isAdmin, isRepresentative, isDelivery, orders, myOrders, deliveryOrders, userOrders, filterUserId]);
+  }, [canViewAllOrders, isRepresentative, isDelivery, orders, myOrders, deliveryOrders, userOrders, filterUserId]);
 
-  const isLoadingData = (isAdmin && !filterUserId)
+  const isLoadingData = (canViewAllOrders && !filterUserId)
     ? loading
     : (filterUserId ? userOrdersLoading : (isRepresentative || isDelivery ? deliveryOrdersLoading : myOrdersLoading));
 
@@ -158,7 +168,7 @@ export default function TransactionsTable() {
 
   const columns = baseColumns({
     refresh: () => {
-      if (isAdmin) {
+      if (canViewAllOrders) {
         if (filterUserId) {
           gettingUserOrders(filterUserId, selectedStatus === "all" ? null : selectedStatus);
         } else {
@@ -228,7 +238,7 @@ export default function TransactionsTable() {
   // Fetch for non-server paginated roles or filterUserId
   useEffect(() => {
     if (!isServerPaginated) {
-      if (isAdmin && filterUserId) {
+      if (canViewAllOrders && filterUserId) {
         gettingUserOrders(filterUserId, selectedStatus === "all" ? null : selectedStatus);
       } else if (isRepresentative || isDelivery) {
         gettingDeliveryOrders();
@@ -238,7 +248,7 @@ export default function TransactionsTable() {
     }
   }, [
     isServerPaginated,
-    isAdmin,
+    canViewAllOrders,
     filterUserId,
     isRepresentative,
     isDelivery,
@@ -309,7 +319,7 @@ export default function TransactionsTable() {
               </button>
             )}
           </div>
-          {isAdmin && (
+          {canViewAllOrders && (
             <Button
               id="create-order-btn"
               size="md"
