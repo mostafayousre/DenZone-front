@@ -97,10 +97,21 @@ const TransactionsTable = () => {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
 
-  const isAdmin = userRole === "Admin";
-  const ispreparationrepresentative = userRole === "Preparation representative";
-  const accoutManger = userRole === "account manager"
-  const showProviderSelect = isAdmin || ispreparationrepresentative || accoutManger;
+  const normalizedRole = userRole?.toLowerCase().replace(/[\s_-]/g, "");
+  const isAdmin = userRole === "Admin" || normalizedRole === "admin";
+  const ispreparationrepresentative = normalizedRole === "preparationrepresentative" || userRole === "Preparation representative";
+  const accoutManger = normalizedRole === "accountmanager" || userRole === "account manager";
+  const isMarketingDirector = normalizedRole === "marketingdirector" || userRole === "Marketing Director";
+  const isDataEntry = normalizedRole === "dataentry" || userRole === "DataEntry" || userRole === "Data Entry";
+  const isInventoryOrProvider = normalizedRole === "inventory" || normalizedRole === "provider" || normalizedRole === "vendor";
+
+  const showProviderSelect =
+    isAdmin ||
+    ispreparationrepresentative ||
+    accoutManger ||
+    isMarketingDirector ||
+    isDataEntry ||
+    !isInventoryOrProvider;
   const tableData = showProviderSelect ? adminPrices : managerPrices;
   const isLoading = showProviderSelect ? inventoryIdLoading : managerLoading;
 
@@ -186,7 +197,7 @@ const TransactionsTable = () => {
   return (
     <Card className="w-full">
       <div className="flex flex-wrap gap-4 items-center py-4 px-5">
-        {isAdmin || ispreparationrepresentative || accoutManger ? (
+        {showProviderSelect ? (
           <div className="flex-1 flex flex-wrap justify-between items-center gap-4">
             <Select onValueChange={setSelectedUserId}>
               <SelectTrigger className="w-[200px] cursor-pointer">
