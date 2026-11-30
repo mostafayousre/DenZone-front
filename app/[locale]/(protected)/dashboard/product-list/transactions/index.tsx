@@ -42,6 +42,7 @@ const TransactionsTable = () => {
   const userRole = Cookies.get("userRole");
   const isAdmin = userRole === "Admin";
   const ispreparationrepresentative = userRole === "Preparation representative";
+  const DataEntry = userRole === "DataEntry"
   const accoutManger = userRole === "account manager"
 
   
@@ -126,7 +127,7 @@ const TransactionsTable = () => {
           />
         </div>
 
-        {(ispreparationrepresentative || isAdmin || accoutManger)   && (
+        {(ispreparationrepresentative || isAdmin || accoutManger || DataEntry)   && (
           <div className="flex items-center gap-2 flex-wrap">
             <Link href="/dashboard/add-product">
               <Button size="md" variant="outline" className="gap-2">
