@@ -60,7 +60,7 @@ const ActionCell = ({
   return (
     <div className="flex items-center gap-2">
       {/* زر العرض - View Details */}
-      {isAdmin || DataEntry && (
+      {(isAdmin || DataEntry) && (
         <Link
           href={`/dashboard/product-list/${row.original.id}`}
           className="p-2 text-primary bg-primary/10 rounded-full hover:bg-primary hover:text-white transition-all"
@@ -208,7 +208,7 @@ export const baseColumns = ({
     },
   ];
 
-  if (userRole === "Admin" || userRole?.toLowerCase() === "inventory" || userRole === "Preparation representative") {
+  if (userRole === "Admin" || userRole?.toLowerCase() === "inventory" || userRole === "Preparation representative" || userRole === "DataEntry") {
     columns.push({
       id: "actions",
       header: isArabic ? "الإجراءات" : "Actions",
