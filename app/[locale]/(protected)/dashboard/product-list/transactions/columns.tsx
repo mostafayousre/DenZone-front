@@ -20,6 +20,7 @@ const ActionCell = ({
   userRole: string | undefined;
 }) => {
   const isAdmin = userRole === "Admin";
+  const DataEntry = userRole === "DataEntry"
   const isPreparationRepresentative = userRole === "Preparation representative";
   const isInventory = userRole?.toLowerCase() === "inventory";
   const { loading, deleteProductById } = useDeleteProductById();
@@ -59,18 +60,18 @@ const ActionCell = ({
   return (
     <div className="flex items-center gap-2">
       {/* زر العرض - View Details */}
-      {isAdmin && (
+      {isAdmin || DataEntry && (
         <Link
           href={`/dashboard/product-list/${row.original.id}`}
           className="p-2 text-primary bg-primary/10 rounded-full hover:bg-primary hover:text-white transition-all"
-          title={t("view")}
+          title={t("view")} 
         >
           <Eye className="w-4 h-4" />
         </Link>
       )}
 
       {/* زر التعديل - Edit */}
-      {(isAdmin || isInventory || isPreparationRepresentative) && (
+      {(isAdmin || isInventory || isPreparationRepresentative || DataEntry) && (
         <Link
           href={`/dashboard/edit-product/${row.original.id}`}
           className="p-2 text-info bg-info/10 rounded-full hover:bg-info hover:text-white transition-all"
