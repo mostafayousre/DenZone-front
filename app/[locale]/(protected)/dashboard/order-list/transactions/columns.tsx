@@ -453,6 +453,7 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
         const isAdmin = userRole == "Admin";
         const rawRole = userRole?.toLowerCase();
         const isInventoryOrProvider = rawRole === "inventory" || rawRole === "provider";
+        const isDataEntry = rawRole?.replace(/[\s_-]/g, "") === "dataentry";
 
         const order = row.original;
         const isReassigned = order.status === 7;
@@ -487,38 +488,40 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
               </>
             )}
 
-            {isAdmin && (
-              <>
-                {isReassigned ? (
-                  <div
-                    className="flex items-center p-1.5 text-destructive bg-destructive/20 opacity-50 rounded-full cursor-not-allowed"
-                    title="Action disabled for reassigned orders"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </div>
-                ) : (
-                  <>
-                    <StatusDialog row={{ original: order }} refresh={refresh} t={t} />
-                    <Link
-                      href={`/dashboard/edit-order/${order.orderNumber || order.id}`}
-                      className="flex items-center p-1.5 text-primary bg-primary/20 duration-200 transition-all hover:bg-primary/80 hover:text-primary-foreground rounded-full cursor-pointer"
-                      title="Edit Order"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link
-                      href={`/dashboard/remove-item/${order.orderNumber || order.id}`}
-                      className="flex items-center p-1.5 text-destructive bg-destructive/40 duration-200 transition-all hover:bg-destructive/80 hover:text-destructive-foreground rounded-full cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Link>
-                  </>
-                )}
+            {isAdmin && isReassigned && (
+              <div
+                className="flex items-center p-1.5 text-destructive bg-destructive/20 opacity-50 rounded-full cursor-not-allowed"
+                title="Action disabled for reassigned orders"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </div>
+            )}
 
-                {order.status === OrderStatus.Completed && (
-                  <GenerateInvoiceButton isDisabled={false} orderNumber={order.orderNumber || order.id} />
-                )}
-              </>
+            {isAdmin && !isReassigned && (
+              <StatusDialog row={{ original: order }} refresh={refresh} t={t} />
+            )}
+
+            {(isAdmin || isDataEntry) && !isReassigned && (
+              <Link
+                href={`/dashboard/edit-order/${order.orderNumber || order.id}`}
+                className="flex items-center p-1.5 text-primary bg-primary/20 duration-200 transition-all hover:bg-primary/80 hover:text-primary-foreground rounded-full cursor-pointer"
+                title="Edit Order"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </Link>
+            )}
+
+            {isAdmin && !isReassigned && (
+              <Link
+                href={`/dashboard/remove-item/${order.orderNumber || order.id}`}
+                className="flex items-center p-1.5 text-destructive bg-destructive/40 duration-200 transition-all hover:bg-destructive/80 hover:text-destructive-foreground rounded-full cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </Link>
+            )}
+
+            {isAdmin && order.status === OrderStatus.Completed && (
+              <GenerateInvoiceButton isDisabled={false} orderNumber={order.orderNumber || order.id} />
             )}
           </div>
         );
