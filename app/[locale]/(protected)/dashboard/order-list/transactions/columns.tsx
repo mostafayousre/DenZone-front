@@ -498,11 +498,12 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
               </div>
             )}
 
-            {isAdmin && !isReassigned && (
-              <StatusDialog row={{ original: order }} refresh={refresh} t={t} />
-            )}
+            {/* {isAdmin && !isReassigned && (
+            )} */}
 
             {(isAdmin || isDataEntry) && !isReassigned && (
+              <>
+              <StatusDialog row={{ original: order }} refresh={refresh} t={t} />
               <Link
                 href={`/dashboard/edit-order/${order.orderNumber || order.id}`}
                 className="flex items-center p-1.5 text-primary bg-primary/20 duration-200 transition-all hover:bg-primary/80 hover:text-primary-foreground rounded-full cursor-pointer"
@@ -510,6 +511,7 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
               >
                 <Pencil className="w-3.5 h-3.5" />
               </Link>
+</>
             )}
 
             {isAdmin && !isReassigned && (
