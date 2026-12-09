@@ -453,6 +453,7 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
         const isAdmin = userRole == "Admin";
         const rawRole = userRole?.toLowerCase();
         const isInventoryOrProvider = rawRole === "inventory" || rawRole === "provider";
+        const isdataentry = userRole === "DataEntry"
 
         const order = row.original;
         const isReassigned = order.status === 7;
@@ -487,7 +488,7 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
               </>
             )}
 
-            {isAdmin && (
+            {( isAdmin || isdataentry )&& (
               <>
                 {isReassigned ? (
                   <div
