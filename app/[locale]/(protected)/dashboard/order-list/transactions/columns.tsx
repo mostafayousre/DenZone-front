@@ -453,6 +453,7 @@ export const baseColumns = ({ refresh, t, isRepresentative }: {
         const isAdmin = userRole == "Admin";
         const rawRole = userRole?.toLowerCase();
         const isInventoryOrProvider = rawRole === "inventory" || rawRole === "provider";
+        const isdataentry = userRole === "DataEntry"
         const isDataEntry = rawRole?.replace(/[\s_-]/g, "") === "dataentry";
 
         const order = row.original;
