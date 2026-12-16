@@ -79,6 +79,22 @@ export function getMenuList(pathname: string, t: any, permissions: string[] = []
               permission: "Permissions.Order.View",
             },
             {
+              href: "/dashboard/carts",
+              label: t("carts"),
+              active: pathname === "/dashboard/carts" || pathname.startsWith("/dashboard/carts/"),
+              children: [],
+              icon: "",
+              permission: "Permissions.Cart.View",
+            },
+            {
+              href: "/dashboard/articles",
+              label: t("articles"),
+              active: pathname === "/dashboard/articles" || pathname.startsWith("/dashboard/articles/") || pathname === "/dashboard/add-article" || pathname.startsWith("/dashboard/edit-article/"),
+              children: [],
+              icon: "",
+              permission: "Permissions.Article.View",
+            },
+            {
               href: "/dashboard/return-list",
               label: t("returns"),
               active: pathname === "/dashboard/return-list",
